@@ -1,43 +1,23 @@
-# Validation scope
+> **한국어 번역본** (원본 문서: [VALIDATION.en.md](VALIDATION.en.md))
 
-## Source-release checks
+# 검증 범위
 
-The public test suite uses synthetic byte streams/filesystems and does not need
-firmware, APKs, renderer binaries or sibling projects. It checks configuration,
-newc archives, sparse-image reads, source-image read-only access, bounded archive
-extraction, dependency cache integrity, the public manifest, the actual Git index,
-and rejection of forced binary files or indexed secrets hidden by clean worktree
-files.
+## 소스 릴리스 검사
 
-The source ZIP was reopened member-by-member, then extracted into an isolated
-temporary directory without adjacent firmware/tools. Unit tests, setup `--plan`,
-launcher `--help` and public-source auditing passed there.
+공개 테스트 스위트는 합성 바이트 스트림/파일시스템을 사용하며 펌웨어, APK, 렌더러 바이너리 또는 형제 프로젝트를 필요로 하지 않습니다. 설정, newc 아카이브, sparse 이미지 읽기, 소스 이미지 읽기 전용 접근, 제한된 아카이브 추출, 의존성 캐시 무결성, 공개 매니페스트, 실제 Git 인덱스, 그리고 깨끗한 워크트리 파일 뒤에 숨겨진 강제 바이너리 파일이나 인덱싱된 비밀 정보 거부를 검사합니다.
 
-## Public dependency preparation
+소스 ZIP은 멤버별로 다시 연 뒤 인접한 펌웨어/도구가 없는 격리된 임시 디렉터리에 압축 해제했습니다. 단위 테스트, setup `--plan`, 런처 `--help` 및 공개 소스 감사가 그 환경에서 통과했습니다.
 
-Observed on Windows x64: existing QEMU, LLVM, Node, Python, kernel and Alpine
-bootstrap were reused; missing python-zstandard was downloaded and hash-checked.
-A separate clean extraction with **no firmware present** downloaded the pinned
-public renderer vendor member, extracted only its renderer files, and correctly
-reported that private firmware link inputs were still required. Its offline
-rerun performed no network download. No firmware or APK was fetched.
+## 공개 의존성 준비
 
-The portable Python/Node/LLVM/QEMU fallback code and pins are included, but every
-all-missing-machine combination has not been runtime-tested. A digest change fails
-closed rather than silently accepting a newer archive. Upstream signatures are
-not claimed to be verified by these helpers.
+Windows x64에서 관찰된 결과: 기존 QEMU, LLVM, Node, Python, 커널 및 Alpine 부트스트랩을 재사용했으며, 누락된 `python-zstandard`는 다운로드 후 해시 검증을 거쳤습니다. **펌웨어가 없는** 별도의 클린 추출 환경에서는 고정된 공개 렌더러 벤더 멤버를 다운로드하고 해당 렌더러 파일만 추출했으며, 비공개 펌웨어 링크 입력이 여전히 필요함을 올바르게 보고했습니다. 오프라인 재실행에서는 네트워크 다운로드가 수행되지 않았으며, 어떠한 펌웨어나 APK도 가져오지 않았습니다.
 
-## Local firmware runtime checks
+포터블 Python/Node/LLVM/QEMU 폴백 코드와 버전 고정이 포함되어 있으나, 모든 구성 요소가 누락된 머신 조합을 전부 런타임 테스트한 것은 아닙니다. 다이제스트 변경 시 새 아카이브를 묵시적으로 수용하지 않고 fail-closed로 실패합니다. 이 헬퍼들은 업스트림 서명을 검증한다고 주장하지 않습니다.
 
-After separating this release from the private experiment, a read-only ARM64
-probe executed the supplied firmware's original Android shell and exited 0;
-`rollback.py` verified the original system/vendor/userdata hashes. This verifies
-the relocated launcher/transport, not a new cross-version GUI compatibility claim.
+## 로컬 펌웨어 런타임 검사
 
-The earlier graphics experiment observed Android boot completion and Amap 9.5's
-actual main screen using the same core adapter. That private observation does not
-turn source-only CI into an Android boot test. Raw logs, screenshots, image hashes,
-private host paths and user consent/data records are deliberately not published.
+이 릴리스를 비공개 실험에서 분리한 뒤, 읽기 전용 ARM64 프로브가 제공된 펌웨어의 원본 Android 셸을 실행하고 종료 코드 0으로 종료했으며, `rollback.py`가 원본 system/vendor/userdata 해시를 검증했습니다. 이는 재배치된 런처/전송 계층을 검증하는 것이지 새로운 버전 간 GUI 호환성 보장이 아닙니다.
 
-Online maps, routing and GPS were not validated. See the explicit origin and
-runtime substitutions in [BOUNDARIES.md](BOUNDARIES.md).
+이전 그래픽 실험에서는 동일한 핵심 어댑터를 사용하여 Android 부팅 완료 및 Amap 9.5의 실제 메인 화면을 관찰했습니다. 이러한 비공개 관찰이 소스 전용 CI를 Android 부팅 테스트로 바꾸지는 않습니다. 원시 로그, 스크린샷, 이미지 해시, 비공개 호스트 경로 및 사용자 동의/데이터 기록은 의도적으로 공개하지 않습니다.
+
+온라인 지도, 경로 탐색 및 GPS는 검증되지 않았습니다. 명시적인 출처와 런타임 대체 내역은 [BOUNDARIES.md](BOUNDARIES.md)를 참고하세요.
